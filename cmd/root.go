@@ -47,7 +47,7 @@ func Execute() {
 }
 
 func NewRootCmd(c *config.Config) *cobra.Command {
-	viper.SetEnvPrefix(strings.ToUpper(config.ConfigDir))
+	viper.SetEnvPrefix(strings.ToUpper(config.BinaryName))
 	viper.SetEnvKeyReplacer(strings.NewReplacer("-", "_"))
 
 	rootCmd := &cobra.Command{
@@ -81,13 +81,13 @@ func NewRootCmd(c *config.Config) *cobra.Command {
 
 	genericcli.Must(viper.BindPFlags(rootCmd.PersistentFlags()))
 
-	viper.MustBindEnv("config")
-	viper.MustBindEnv("force-color")
-	viper.MustBindEnv("debug")
-	viper.MustBindEnv("timeout")
-	viper.MustBindEnv("api-url")
-	viper.MustBindEnv("api-ca")
-	viper.MustBindEnv("api-token")
+	bindEnv("config")
+	bindEnv("force-color")
+	bindEnv("debug")
+	bindEnv("timeout")
+	bindEnv("api-url")
+	bindEnv("api-ca")
+	bindEnv("api-token")
 
 	markdownCmd := &cobra.Command{
 		Use:   "markdown",
@@ -217,4 +217,9 @@ func genAdminDocs(rootCmd *cobra.Command) error {
 	defer func() { adminCmd.Hidden = hidden }()
 
 	return doc.GenMarkdownTree(adminCmd, "./docs/admin")
+}
+
+func bindEnv(key string) {
+	suffix := strings.ToUpper(strings.ReplaceAll(key, "-", "_"))
+	viper.MustBindEnv(key, strings.ToUpper(config.BinaryName)+"_"+suffix, "METAL_STACK_"+suffix)
 }
