@@ -77,6 +77,80 @@ func Test_AdminTaskCmd_List(t *testing.T) {
             00dc6ab5-1f20-7426-a397-8644fb78324e  high-priority  29m ago  machine-reimage  completed
 			`),
 		},
+		{
+			Name:    "list fetches all pages",
+			CmdArgs: []string{"admin", "task", "list", "--count", "1"},
+			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
+				ClientCalls: []client.ClientCall{
+					{
+						WantRequest: &adminv2.TaskServiceListRequest{
+							Count: new(uint32(1)),
+						},
+						WantResponse: func() connect.AnyResponse {
+							return connect.NewResponse(&adminv2.TaskServiceListResponse{
+								Tasks: []*adminv2.TaskInfo{
+									testresources.Task1(),
+								},
+								NextPage: new(uint32(1)),
+							})
+						},
+					},
+					{
+						WantRequest: &adminv2.TaskServiceListRequest{
+							Count: new(uint32(1)),
+							Page:  new(uint32(1)),
+						},
+						WantResponse: func() connect.AnyResponse {
+							return connect.NewResponse(&adminv2.TaskServiceListResponse{
+								Tasks: []*adminv2.TaskInfo{
+									testresources.Task2(),
+								},
+							})
+						},
+					},
+				},
+			}),
+			Template: new("{{ .id }} {{ .type }}"),
+			WantTemplate: new(`
+00dc6a98-bd80-787a-9725-ffb692d83261 image-provision
+00dc6ab4-34c0-73ce-af77-3e07748d0e0d firewall-update
+			`),
+			WantTable: new(`
+            ID                                    QUEUE    WHEN     TYPE             STATE
+            00dc6a98-bd80-787a-9725-ffb692d83261  default  1h ago   image-provision  active
+            00dc6ab4-34c0-73ce-af77-3e07748d0e0d  default  30m ago  firewall-update  pending
+			`),
+		},
+		{
+			Name:    "list single page",
+			CmdArgs: []string{"admin", "task", "list", "--count", "1", "--page", "1"},
+			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
+				ClientCalls: []client.ClientCall{
+					{
+						WantRequest: &adminv2.TaskServiceListRequest{
+							Count: new(uint32(1)),
+							Page:  new(uint32(1)),
+						},
+						WantResponse: func() connect.AnyResponse {
+							return connect.NewResponse(&adminv2.TaskServiceListResponse{
+								Tasks: []*adminv2.TaskInfo{
+									testresources.Task2(),
+								},
+								NextPage: new(uint32(2)),
+							})
+						},
+					},
+				},
+			}),
+			Template: new("{{ .id }} {{ .type }}"),
+			WantTemplate: new(`
+00dc6ab4-34c0-73ce-af77-3e07748d0e0d firewall-update
+			`),
+			WantTable: new(`
+            ID                                    QUEUE    WHEN     TYPE             STATE
+            00dc6ab4-34c0-73ce-af77-3e07748d0e0d  default  30m ago  firewall-update  pending
+			`),
+		},
 	}
 	for _, tt := range tests {
 		tt.TestCmd(t)

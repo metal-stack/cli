@@ -36,6 +36,8 @@ func newTaskCmd(c *config.Config) *cobra.Command {
 		},
 		ListCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "", "the queue for which tasks should be listed")
+			cmd.Flags().Uint32("count", 0, "the number of tasks to fetch per page, server default if not set")
+			cmd.Flags().Uint32("page", 0, "fetch only this page of tasks, fetches all pages if not set")
 		},
 		DeleteCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "default", "the queue of the task which should be delete")
@@ -88,14 +90,38 @@ func (t *task) List() ([]*adminv2.TaskInfo, error) {
 
 	req := &adminv2.TaskServiceListRequest{
 		Queue: pointer.PointerOrNil(viper.GetString("queue")),
+		Count: pointer.PointerOrNil(viper.GetUint32("count")),
 	}
 
-	resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
-	if err != nil {
-		return nil, fmt.Errorf("failed to list tasks: %w", err)
+	if viper.IsSet("page") {
+		req.Page = new(viper.GetUint32("page"))
+
+		resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
+		if err != nil {
+			return nil, fmt.Errorf("failed to list tasks: %w", err)
+		}
+
+		return resp.Tasks, nil
 	}
 
-	return resp.Tasks, nil
+	var tasks []*adminv2.TaskInfo
+
+	for {
+		resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
+		if err != nil {
+			return nil, fmt.Errorf("failed to list tasks: %w", err)
+		}
+
+		tasks = append(tasks, resp.Tasks...)
+
+		if resp.NextPage == nil || len(resp.Tasks) == 0 {
+			break
+		}
+
+		req.Page = resp.NextPage
+	}
+
+	return tasks, nil
 }
 
 func (t *task) Delete(id string) (*adminv2.TaskInfo, error) {
