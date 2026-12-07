@@ -36,7 +36,7 @@ func newTaskCmd(c *config.Config) *cobra.Command {
 		},
 		ListCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "", "the queue for which tasks should be listed")
-			cmd.Flags().Uint32("count", 0, "the number of tasks to fetch per page, server default if not set")
+			cmd.Flags().Uint32("count", 100, "the number of tasks to fetch per page, server default if not set")
 			cmd.Flags().Uint32("page", 0, "fetch only this page of tasks, fetches all pages if not set")
 		},
 		DeleteCmdMutateFn: func(cmd *cobra.Command) {

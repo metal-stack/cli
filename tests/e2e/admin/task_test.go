@@ -19,7 +19,9 @@ func Test_AdminTaskCmd_List(t *testing.T) {
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{
 					{
-						WantRequest: &adminv2.TaskServiceListRequest{},
+						WantRequest: &adminv2.TaskServiceListRequest{
+							Count: new(uint32(100)),
+						},
 						WantResponse: func() connect.AnyResponse {
 							return connect.NewResponse(&adminv2.TaskServiceListResponse{
 								Tasks: []*adminv2.TaskInfo{
@@ -61,6 +63,7 @@ func Test_AdminTaskCmd_List(t *testing.T) {
 					{
 						WantRequest: &adminv2.TaskServiceListRequest{
 							Queue: func() *string { s := "high-priority"; return &s }(),
+							Count: new(uint32(100)),
 						},
 						WantResponse: func() connect.AnyResponse {
 							return connect.NewResponse(&adminv2.TaskServiceListResponse{
