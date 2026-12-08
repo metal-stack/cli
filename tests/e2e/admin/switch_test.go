@@ -216,7 +216,7 @@ func Test_AdminSwitchCmd_ConnectedMachines(t *testing.T) {
 								Partition:          &testresources.Switch1().Partition,
 								Id:                 &testresources.Switch1().Id,
 								Rack:               testresources.Switch1().Rack,
-								ConnectedMachineId: nil, // TODO: Clarify if this can be used (?)
+								ConnectedMachineId: nil, // machine query uuid is already sufficient
 							},
 							MachineQuery: &apiv2.MachineQuery{
 								Uuid:      &testresources.SwitchWithMachines1().Connections[0].Machine.Uuid,
