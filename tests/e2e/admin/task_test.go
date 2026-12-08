@@ -2,6 +2,7 @@ package admin_e2e
 
 import (
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 	"github.com/metal-stack/api/go/client"
@@ -9,6 +10,7 @@ import (
 	e2erootcmd "github.com/metal-stack/cli/testing/e2e"
 	"github.com/metal-stack/cli/tests/e2e/testresources"
 	e2e "github.com/metal-stack/metal-lib/pkg/genericcli/e2e"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 func Test_AdminTaskCmd_List(t *testing.T) {
@@ -81,7 +83,7 @@ func Test_AdminTaskCmd_List(t *testing.T) {
 			`),
 		},
 		{
-			Name:    "list fetches all pages",
+			Name:    "list with count",
 			CmdArgs: []string{"admin", "task", "list", "--count", "1"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{
@@ -94,20 +96,6 @@ func Test_AdminTaskCmd_List(t *testing.T) {
 								Tasks: []*adminv2.TaskInfo{
 									testresources.Task1(),
 								},
-								NextPage: new(uint32(1)),
-							})
-						},
-					},
-					{
-						WantRequest: &adminv2.TaskServiceListRequest{
-							Count: new(uint32(1)),
-							Page:  new(uint32(1)),
-						},
-						WantResponse: func() connect.AnyResponse {
-							return connect.NewResponse(&adminv2.TaskServiceListResponse{
-								Tasks: []*adminv2.TaskInfo{
-									testresources.Task2(),
-								},
 							})
 						},
 					},
@@ -116,30 +104,27 @@ func Test_AdminTaskCmd_List(t *testing.T) {
 			Template: new("{{ .id }} {{ .type }}"),
 			WantTemplate: new(`
 00dc6a98-bd80-787a-9725-ffb692d83261 image-provision
-00dc6ab4-34c0-73ce-af77-3e07748d0e0d firewall-update
 			`),
 			WantTable: new(`
-            ID                                    QUEUE    WHEN     TYPE             STATE
-            00dc6a98-bd80-787a-9725-ffb692d83261  default  1h ago   image-provision  active
-            00dc6ab4-34c0-73ce-af77-3e07748d0e0d  default  30m ago  firewall-update  pending
+            ID                                    QUEUE    WHEN    TYPE             STATE
+            00dc6a98-bd80-787a-9725-ffb692d83261  default  1h ago  image-provision  active
 			`),
 		},
 		{
-			Name:    "list single page",
-			CmdArgs: []string{"admin", "task", "list", "--count", "1", "--page", "1"},
+			Name:    "list with since",
+			CmdArgs: []string{"admin", "task", "list", "--since", "45m"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{
 					{
 						WantRequest: &adminv2.TaskServiceListRequest{
-							Count: new(uint32(1)),
-							Page:  new(uint32(1)),
+							Count: new(uint32(100)),
+							Since: durationpb.New(45 * time.Minute),
 						},
 						WantResponse: func() connect.AnyResponse {
 							return connect.NewResponse(&adminv2.TaskServiceListResponse{
 								Tasks: []*adminv2.TaskInfo{
 									testresources.Task2(),
 								},
-								NextPage: new(uint32(2)),
 							})
 						},
 					},

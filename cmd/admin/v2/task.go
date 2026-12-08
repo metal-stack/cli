@@ -11,6 +11,7 @@ import (
 	"github.com/metal-stack/metal-lib/pkg/pointer"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 type task struct {
@@ -36,8 +37,8 @@ func newTaskCmd(c *config.Config) *cobra.Command {
 		},
 		ListCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "", "the queue for which tasks should be listed")
-			cmd.Flags().Uint32("count", 100, "the number of tasks to fetch per page, server default if not set")
-			cmd.Flags().Uint32("page", 0, "fetch only this page of tasks, fetches all pages if not set")
+			cmd.Flags().Uint32("count", 100, "the maximum number of tasks to return, if count and since are given whatever condition fires first gets active")
+			cmd.Flags().Duration("since", 0, "only return tasks issued within this timespan from now (e.g. 1h), if count and since are given whatever condition fires first gets active")
 		},
 		DeleteCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "default", "the queue of the task which should be delete")
@@ -93,35 +94,16 @@ func (t *task) List() ([]*adminv2.TaskInfo, error) {
 		Count: pointer.PointerOrNil(viper.GetUint32("count")),
 	}
 
-	if viper.IsSet("page") {
-		req.Page = new(viper.GetUint32("page"))
-
-		resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
-		if err != nil {
-			return nil, fmt.Errorf("failed to list tasks: %w", err)
-		}
-
-		return resp.Tasks, nil
+	if viper.IsSet("since") {
+		req.Since = durationpb.New(viper.GetDuration("since"))
 	}
 
-	var tasks []*adminv2.TaskInfo
-
-	for {
-		resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
-		if err != nil {
-			return nil, fmt.Errorf("failed to list tasks: %w", err)
-		}
-
-		tasks = append(tasks, resp.Tasks...)
-
-		if resp.NextPage == nil || len(resp.Tasks) == 0 {
-			break
-		}
-
-		req.Page = resp.NextPage
+	resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list tasks: %w", err)
 	}
 
-	return tasks, nil
+	return resp.Tasks, nil
 }
 
 func (t *task) Delete(id string) (*adminv2.TaskInfo, error) {

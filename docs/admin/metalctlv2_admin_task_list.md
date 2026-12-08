@@ -9,8 +9,10 @@ metalctlv2 admin task list [flags]
 ### Options
 
 ```
+      --count uint32        the maximum number of tasks to return, if count and since are given whatever condition fires first gets active (default 100)
   -h, --help[=true|false]   help for list
       --queue string        the queue for which tasks should be listed
+      --since duration      only return tasks issued within this timespan from now (e.g. 1h), if count and since are given whatever condition fires first gets active
       --sort-by strings     sort by (comma separated) column(s), sort direction can be changed by appending :asc or :desc behind the column identifier. possible values: completed-at|deadline-at|id|last-failed-at|queue|retried|state|type
 ```
 
