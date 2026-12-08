@@ -11,6 +11,7 @@ import (
 	"github.com/metal-stack/metal-lib/pkg/pointer"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 type task struct {
@@ -36,6 +37,8 @@ func newTaskCmd(c *config.Config) *cobra.Command {
 		},
 		ListCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "", "the queue for which tasks should be listed")
+			cmd.Flags().Uint32("count", 100, "the maximum number of tasks to return, if count and since are given whatever condition fires first gets active")
+			cmd.Flags().Duration("since", 0, "only return tasks issued within this timespan from now (e.g. 1h), if count and since are given whatever condition fires first gets active")
 		},
 		DeleteCmdMutateFn: func(cmd *cobra.Command) {
 			cmd.Flags().String("queue", "default", "the queue of the task which should be delete")
@@ -88,6 +91,11 @@ func (t *task) List() ([]*adminv2.TaskInfo, error) {
 
 	req := &adminv2.TaskServiceListRequest{
 		Queue: pointer.PointerOrNil(viper.GetString("queue")),
+		Count: pointer.PointerOrNil(viper.GetUint32("count")),
+	}
+
+	if viper.IsSet("since") {
+		req.Since = durationpb.New(viper.GetDuration("since"))
 	}
 
 	resp, err := t.c.Client.Adminv2().Task().List(ctx, req)
