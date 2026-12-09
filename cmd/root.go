@@ -47,14 +47,14 @@ func Execute() {
 }
 
 func NewRootCmd(c *config.Config) *cobra.Command {
-	viper.SetEnvPrefix(strings.ToUpper(config.BinaryName))
-	viper.SetEnvKeyReplacer(strings.NewReplacer("-", "_"))
 
 	rootCmd := &cobra.Command{
-		Use:          config.BinaryName,
-		Aliases:      []string{"m"},
-		Short:        "cli for managing entities in metal-stack",
-		Long:         "",
+		Use:     config.BinaryName,
+		Aliases: []string{"m"},
+		Short:   "cli for managing entities in metal-stack",
+		Long: `Global flags can also be set with environment variables.
+The variable name is the flag name in uppercase with the prefix METALCTLV2_ and '-' replaced by '_', e.g. --api-url becomes METALCTLV2_API_URL.
+The prefix METAL_STACK_ is still supported but deprecated.`,
 		SilenceUsage: true,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			viper.SetFs(c.Fs)
@@ -219,6 +219,9 @@ func genAdminDocs(rootCmd *cobra.Command) error {
 	return doc.GenMarkdownTree(adminCmd, "./docs/admin")
 }
 
+// bindEnv binds the setting to the env variables METALCTLV2_<KEY> and METAL_STACK_<KEY>.
+// They are checked in this order and the first one that is set wins.
+// METAL_STACK_ is only kept for backwards compatibility.
 func bindEnv(key string) {
 	suffix := strings.ToUpper(strings.ReplaceAll(key, "-", "_"))
 	viper.MustBindEnv(key, strings.ToUpper(config.BinaryName)+"_"+suffix, "METAL_STACK_"+suffix)
