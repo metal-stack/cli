@@ -48,6 +48,7 @@ func newNetworkCmd(c *config.Config) *cobra.Command {
 		GenericCLI:           genericcli.NewGenericCLI(w).WithFS(c.Fs),
 		Singular:             "network",
 		Plural:               "networks",
+		Aliases:              []string{"nw", "nws"},
 		Description:          "networks can be attached to a machine or firewall such that they can communicate with each other.",
 		CreateRequestFromCLI: w.createRequestFromCLI,
 		UpdateRequestFromCLI: w.updateRequestFromCLI,

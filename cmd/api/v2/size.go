@@ -29,6 +29,7 @@ func newSizeCmd(c *config.Config) *cobra.Command {
 		GenericCLI:      gcli,
 		Singular:        "size",
 		Plural:          "sizes",
+		Aliases:         []string{"sz", "szs"},
 		Description:     "manage sizes which defines the cpu, gpu, memory and storage properties of machines",
 		Sorter:          sorters.SizeSorter(),
 		DescribePrinter: func() printers.Printer { return c.DescribePrinter },

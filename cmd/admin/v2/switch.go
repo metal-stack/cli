@@ -43,7 +43,7 @@ func newSwitchCmd(c *config.Config) *cobra.Command {
 		Singular:        "switch",
 		Plural:          "switches",
 		Description:     "view and manage network switches",
-		Aliases:         []string{"sw"},
+		Aliases:         []string{"sw", "sws"},
 		DescribePrinter: func() printers.Printer { return c.DescribePrinter },
 		ListPrinter:     func() printers.Printer { return c.ListPrinter },
 		Sorter:          sorters.SwitchSorter(),
