@@ -2,6 +2,12 @@
 
 cli for managing entities in metal-stack
 
+### Synopsis
+
+Global flags can also be set with environment variables.
+The variable name is the flag name in uppercase with the prefix METALCTLV2_ and '-' replaced by '_', e.g. --api-url becomes METALCTLV2_API_URL.
+The prefix METAL_STACK_ is still supported but deprecated.
+
 ### Options
 
 ```
