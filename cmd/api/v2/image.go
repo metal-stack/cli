@@ -29,6 +29,7 @@ func newImageCmd(c *config.Config) *cobra.Command {
 		GenericCLI:      gcli,
 		Singular:        "image",
 		Plural:          "images",
+		Aliases:         []string{"img", "imgs"},
 		Description:     "manage images which are used to be installed on machines and firewalls",
 		DescribePrinter: func() printers.Printer { return c.DescribePrinter },
 		ListPrinter:     func() printers.Printer { return c.ListPrinter },

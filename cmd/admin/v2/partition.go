@@ -44,6 +44,7 @@ func newPartitionCmd(c *config.Config) *cobra.Command {
 		GenericCLI:      genericcli.NewGenericCLI(w).WithFS(c.Fs),
 		Singular:        "partition",
 		Plural:          "partitions",
+		Aliases:         []string{"part"},
 		Description:     "manage partitions",
 		DescribePrinter: func() printers.Printer { return c.DescribePrinter },
 		ListPrinter:     func() printers.Printer { return c.ListPrinter },

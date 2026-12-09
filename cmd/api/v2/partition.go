@@ -28,6 +28,7 @@ func newPartitionCmd(c *config.Config) *cobra.Command {
 		GenericCLI:      gcli,
 		Singular:        "partition",
 		Plural:          "partitions",
+		Aliases:         []string{"part"},
 		Description:     "list and get partitions",
 		DescribePrinter: func() printers.Printer { return c.DescribePrinter },
 		ListPrinter:     func() printers.Printer { return c.ListPrinter },
