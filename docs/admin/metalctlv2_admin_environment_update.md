@@ -12,18 +12,15 @@ metalctlv2 admin environment update [flags]
       --bulk-output[=true|false]             when used with --file (bulk operation): prints results at the end as a list. default is printing results intermediately during the operation, which causes single entities to be printed in a row.
       --contact-details string               the contact details for this metal-stack environment
       --description string                   a description of this metal-stack environment
-  -f, --file string                          filename of the create or update request in yaml format, or - for stdin.
+  -f, --file string                          filename of the update request in yaml format, or - for stdin.
                                              
                                              Example:
-                                             $ metalctlv2 environment describe environment-1 -o yaml > environment.yaml
+                                             $ metalctlv2 admin environment -o yaml > environment.yaml
                                              $ vi environment.yaml
                                              $ # either via stdin
-                                             $ cat environment.yaml | metalctlv2 environment update <id> -f -
+                                             $ cat environment.yaml | metalctlv2 admin environment update -f -
                                              $ # or via file
-                                             $ metalctlv2 environment update <id> -f environment.yaml
-                                             
-                                             the file can also contain multiple documents and perform a bulk operation.
-                                             	
+                                             $ metalctlv2 admin environment update -f environment.yaml
   -h, --help[=true|false]                    help for update
       --name string                          the name of this metal-stack environment
       --skip-security-prompts[=true|false]   skips security prompt for bulk operations
@@ -46,5 +43,5 @@ metalctlv2 admin environment update [flags]
 
 ### SEE ALSO
 
-* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - manage environment entities
+* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - show and update the metal-stack environment
 

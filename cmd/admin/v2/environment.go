@@ -39,28 +39,35 @@ func newEnvironmentCmd(c *config.Config) *cobra.Command {
 			cmd.Flags().String("name", "", "the name of this metal-stack environment")
 			cmd.Flags().String("description", "", "a description of this metal-stack environment")
 			cmd.Flags().String("contact-details", "", "the contact details for this metal-stack environment")
+			cmd.Flags().Lookup("file").Usage = fmt.Sprintf(`filename of the update request in yaml format, or - for stdin.
+
+Example:
+$ %[1]s admin environment -o yaml > environment.yaml
+$ vi environment.yaml
+$ # either via stdin
+$ cat environment.yaml | %[1]s admin environment update -f -
+$ # or via file
+$ %[1]s admin environment update -f environment.yaml`, config.BinaryName)
 		},
 		OnlyCmds: genericcli.OnlyCmds(genericcli.UpdateCmd),
 	}
 
-	// the generic describe command always requires an id argument, which does not make sense for a singleton
-	describeCmd := &cobra.Command{
-		Use:               "describe",
-		Aliases:           []string{"get"},
-		Short:             "describes the environment",
-		Args:              cobra.NoArgs,
-		ValidArgsFunction: cobra.NoFileCompletions,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			env, err := w.Get("")
-			if err != nil {
-				return err
-			}
+	cmd := genericcli.NewCmds(cmdsConfig)
 
-			return c.DescribePrinter.Print(env)
-		},
+	// the environment is a singleton, calling the command without a sub command directly prints it
+	cmd.Short = "show and update the metal-stack environment"
+	cmd.Args = cobra.NoArgs
+	cmd.ValidArgsFunction = cobra.NoFileCompletions
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		env, err := w.Get("")
+		if err != nil {
+			return err
+		}
+
+		return c.DescribePrinter.Print(env)
 	}
 
-	return genericcli.NewCmds(cmdsConfig, describeCmd)
+	return cmd
 }
 
 func (e *environment) Get(_ string) (*apiv2.Environment, error) {

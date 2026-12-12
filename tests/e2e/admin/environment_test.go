@@ -28,7 +28,7 @@ func Test_AdminEnvironmentCmd_Describe(t *testing.T) {
 	tests := []*e2e.Test[adminv2.EnvironmentServiceGetResponse, *apiv2.Environment]{
 		{
 			Name:    "describe",
-			CmdArgs: []string{"admin", "environment", "describe"},
+			CmdArgs: []string{"admin", "environment"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{environmentGetCall},
 			}),
@@ -53,7 +53,7 @@ func Test_AdminEnvironmentCmd_Describe(t *testing.T) {
 		},
 		{
 			Name:    "describe with alias",
-			CmdArgs: []string{"admin", "env", "get"},
+			CmdArgs: []string{"admin", "env"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{environmentGetCall},
 			}),
@@ -61,9 +61,9 @@ func Test_AdminEnvironmentCmd_Describe(t *testing.T) {
 		},
 		{
 			Name:       "describe rejects positional args",
-			CmdArgs:    []string{"admin", "environment", "describe", "some-id"},
+			CmdArgs:    []string{"admin", "environment", "some-id"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{}),
-			WantErr:    fmt.Errorf(`unknown command "some-id" for "metalctlv2 admin environment describe"`),
+			WantErr:    fmt.Errorf(`unknown command "some-id" for "metalctlv2 admin environment"`),
 		},
 	}
 	for _, tt := range tests {

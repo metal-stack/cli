@@ -1,10 +1,14 @@
 ## metalctlv2 admin environment
 
-manage environment entities
+show and update the metal-stack environment
 
 ### Synopsis
 
 manage metal-stack environment details
+
+```
+metalctlv2 admin environment [flags]
+```
 
 ### Options
 
@@ -29,6 +33,5 @@ manage metal-stack environment details
 ### SEE ALSO
 
 * [metalctlv2 admin](metalctlv2_admin.md)	 - admin commands
-* [metalctlv2 admin environment describe](metalctlv2_admin_environment_describe.md)	 - describes the environment
 * [metalctlv2 admin environment update](metalctlv2_admin_environment_update.md)	 - updates the environment
 
