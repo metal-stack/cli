@@ -43,7 +43,7 @@ func newSizeCmd(c *config.Config) *cobra.Command {
 		},
 	}
 
-	return genericcli.NewCmds(cmdsConfig, newSizeReservationCmd(c))
+	return genericcli.NewCmds(cmdsConfig, newSizeReservationCmd(c), newSizeImageConstraintCmd(c))
 }
 
 func (c *size) Get(id string) (*apiv2.Size, error) {

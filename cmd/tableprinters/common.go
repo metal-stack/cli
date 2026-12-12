@@ -57,6 +57,11 @@ func (t *TablePrinter) ToHeaderAndRows(data any, wide bool) ([]string, [][]strin
 	case []*apiv2.Component:
 		return t.ComponentTable(d, wide)
 
+	case *apiv2.Environment:
+		return t.EnvironmentTable(pointer.WrapInSlice(d), wide)
+	case []*apiv2.Environment:
+		return t.EnvironmentTable(d, wide)
+
 	case *apiv2.FilesystemLayout:
 		return t.FilesystemTable(pointer.WrapInSlice(d), wide)
 	case []*apiv2.FilesystemLayout:
@@ -152,6 +157,11 @@ func (t *TablePrinter) ToHeaderAndRows(data any, wide bool) ([]string, [][]strin
 		return t.SizeTable(pointer.WrapInSlice(d), wide)
 	case []*apiv2.Size:
 		return t.SizeTable(d, wide)
+
+	case *apiv2.SizeImageConstraint:
+		return t.SizeImageConstraintTable(pointer.WrapInSlice(d), wide)
+	case []*apiv2.SizeImageConstraint:
+		return t.SizeImageConstraintTable(d, wide)
 
 	case *apiv2.SizeReservation:
 		return t.SizeReservationTable(pointer.WrapInSlice(d), wide)

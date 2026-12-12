@@ -204,7 +204,6 @@ If ~/.ssh/[id_ed25519.pub | id_rsa.pub | id_dsa.pub] is present it will be picke
 		ValidArgsFunction: c.Completion.AdminMachine,
 	}
 	consoleCmd.Flags().Bool("ipmi", false, "if set to true, the serial console will be opened using ipmitool (requires ipmitool to be present and the machine bmc being accessible from the local machine)")
-	consoleCmd.Flags().Int("metal-console-port", 5222, "the metal-console tcp port in the control-plane to connect via ssh to get machine console access")
 
 	consolePasswordCmd := &cobra.Command{
 		Use:   "consolepassword",
@@ -447,12 +446,20 @@ func (c *machine) console(ctx context.Context, args []string) error {
 		return c.impitool(ctx, id)
 	}
 
+	ctx, cancel := c.c.NewRequestContext()
+	defer cancel()
+
+	env, err := c.c.Client.Apiv2().Environment().Info(ctx, &apiv2.EnvironmentServiceInfoRequest{})
+	if err != nil {
+		return err
+	}
+
 	parsedurl, err := url.Parse(pointer.SafeDeref(c.c.Context.ApiURL))
 	if err != nil {
 		return err
 	}
 
-	err = helpers.SSHClient(id, viper.GetString("sshidentity"), parsedurl.Host, viper.GetInt("metal-console-port"), c.c.Context.Token, nil)
+	err = helpers.SSHClient(id, viper.GetString("sshidentity"), parsedurl.Host, int(pointer.SafeDeref(env.Environment.MetalConsolePort)), c.c.Context.Token, nil)
 	if err != nil {
 		return fmt.Errorf("machine console error:%w", err)
 	}

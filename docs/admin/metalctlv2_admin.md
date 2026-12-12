@@ -31,6 +31,7 @@ these commands utilize the admin api, which can only be accessed by metal-stack 
 * [metalctlv2](metalctlv2.md)	 - cli for managing entities in metal-stack
 * [metalctlv2 admin audit](metalctlv2_admin_audit.md)	 - manage audit entities
 * [metalctlv2 admin component](metalctlv2_admin_component.md)	 - manage component entities
+* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - manage environment entities
 * [metalctlv2 admin filesystemlayout](metalctlv2_admin_filesystemlayout.md)	 - manage filesystemlayout entities
 * [metalctlv2 admin housekeeping](metalctlv2_admin_housekeeping.md)	 - execute housekeeping commands
 * [metalctlv2 admin image](metalctlv2_admin_image.md)	 - manage image entities

@@ -43,10 +43,6 @@ func Test_toPermissionsByVisibility(t *testing.T) {
 					Subject: "*",
 					Methods: []string{infrav2connect.BootServiceRegisterProcedure},
 				},
-				{
-					Subject: "",
-					Methods: []string{apiv2connect.HealthServiceGetProcedure},
-				},
 			},
 			want: []*apiv2.PermissionsByVisibility{
 				{
@@ -84,13 +80,6 @@ func Test_toPermissionsByVisibility(t *testing.T) {
 						Machine: &apiv2.MachinePermissions{
 							Uuid:    "*",
 							Methods: []string{infrav2connect.BootServiceRegisterProcedure},
-						},
-					},
-				},
-				{
-					Visibility: &apiv2.PermissionsByVisibility_Public{
-						Public: &apiv2.PublicPermissions{
-							Methods: []string{apiv2connect.HealthServiceGetProcedure},
 						},
 					},
 				},
