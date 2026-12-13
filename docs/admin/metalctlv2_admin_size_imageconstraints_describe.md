@@ -10,7 +10,6 @@ metalctlv2 admin size imageconstraints describe <id> [flags]
 
 ```
   -h, --help[=true|false]   help for describe
-      --size string         size id to filter for
 ```
 
 ### Options inherited from parent commands

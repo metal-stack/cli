@@ -10,8 +10,8 @@ metalctlv2 admin size imageconstraints try [flags]
 
 ```
   -h, --help[=true|false]   help for try
-      --image string        image to check if allocaltion is possible
-      --size string         size to check if allocaltion is possible
+      --image string        image to check if allocation is possible
+      --size string         size to check if allocation is possible
 ```
 
 ### Options inherited from parent commands
