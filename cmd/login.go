@@ -18,6 +18,8 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
+const defaultAfterLoginURL = "https://metal-stack.io"
+
 type login struct {
 	c *config.Config
 }
@@ -83,9 +85,19 @@ func (l *login) login() error {
 	tokenChan := make(chan string)
 
 	http.HandleFunc("/callback", func(w http.ResponseWriter, r *http.Request) {
-		tokenChan <- r.URL.Query().Get("token")
+		token := r.URL.Query().Get("token")
 
-		http.Redirect(w, r, "https://metal-stack.io", http.StatusSeeOther)
+		redirectURL := defaultAfterLoginURL
+		if token != "" {
+			l.c.Context.Token = token
+			if u := l.afterLoginURL(r.Context()); u != "" {
+				redirectURL = u
+			}
+		}
+
+		http.Redirect(w, r, redirectURL, http.StatusSeeOther)
+
+		tokenChan <- token
 	})
 
 	listener, err := net.Listen("tcp", "localhost:0")
@@ -169,4 +181,23 @@ func (l *login) login() error {
 	_, _ = fmt.Fprintf(l.c.Out, "%s login successful! Updated and activated context \"%s\"\n", color.GreenString("✔"), color.GreenString(ctx.Name))
 
 	return nil
+}
+
+// afterLoginURL queries the environment info with the freshly retrieved token
+// and returns the configured after-login url, or an empty string if not available.
+func (l *login) afterLoginURL(ctx context.Context) string {
+	mc, err := newApiClient(l.c)
+	if err != nil {
+		return ""
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	resp, err := mc.Apiv2().Environment().Info(ctx, &apiv2.EnvironmentServiceInfoRequest{})
+	if err != nil {
+		return ""
+	}
+
+	return resp.GetEnvironment().GetAfterLoginUrl()
 }
