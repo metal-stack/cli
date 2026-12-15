@@ -39,23 +39,35 @@ func newEnvironmentCmd(c *config.Config) *cobra.Command {
 			cmd.Flags().String("contact-details", "", "the contact details for this metal-stack environment")
 			cmd.Flags().String("after-login-url", "", "the url to redirect the browser after successful login")
 		},
+		DescribeCmdMutateFn: func(cmd *cobra.Command) {
+			// the environment is a singleton, it is not addressed by an id
+			cmd.Use = "describe"
+			cmd.Args = cobra.NoArgs
+			cmd.ValidArgsFunction = cobra.NoFileCompletions
+			cmd.RunE = func(cmd *cobra.Command, args []string) error {
+				env, err := w.Get("")
+				if err != nil {
+					return err
+				}
+
+				return c.DescribePrinter.Print(env)
+			}
+		},
 		OnlyCmds: genericcli.OnlyCmds(genericcli.UpdateCmd, genericcli.DescribeCmd, genericcli.ApplyCmd),
 	}
 
 	cmd := genericcli.NewCmds(cmdsConfig)
 
-	// the environment is a singleton, calling the command without a sub command directly prints it
-	cmd.Short = "show and update the metal-stack environment"
-	cmd.Args = cobra.NoArgs
-	cmd.ValidArgsFunction = cobra.NoFileCompletions
-	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		env, err := w.Get("")
-		if err != nil {
-			return err
-		}
-
-		return c.DescribePrinter.Print(env)
+	describeCmd, _, err := cmd.Find([]string{"describe"})
+	if err != nil {
+		panic(fmt.Errorf("environment describe command not found: %w", err))
 	}
+
+	// the environment is a singleton, calling the command without a sub command directly prints it
+	cmd.Short = describeCmd.Short
+	cmd.Args = describeCmd.Args
+	cmd.ValidArgsFunction = describeCmd.ValidArgsFunction
+	cmd.RunE = describeCmd.RunE
 
 	return cmd
 }
