@@ -34,21 +34,10 @@ func newEnvironmentCmd(c *config.Config) *cobra.Command {
 		UpdateRequestFromCLI: w.updateRequestFromCLI,
 		UpdateCmdMutateFn: func(cmd *cobra.Command) {
 			// the environment is a singleton, it is not addressed by an id
-			cmd.Use = "update"
-			cmd.ValidArgsFunction = cobra.NoFileCompletions
 			cmd.Flags().String("name", "", "the name of this metal-stack environment")
 			cmd.Flags().String("description", "", "a description of this metal-stack environment")
 			cmd.Flags().String("contact-details", "", "the contact details for this metal-stack environment")
 			cmd.Flags().String("after-login-url", "", "the url to redirect the browser after successful login")
-			cmd.Flags().Lookup("file").Usage = fmt.Sprintf(`filename of the update request in yaml format, or - for stdin.
-
-Example:
-$ %[1]s admin environment -o yaml > environment.yaml
-$ vi environment.yaml
-$ # either via stdin
-$ cat environment.yaml | %[1]s admin environment update -f -
-$ # or via file
-$ %[1]s admin environment update -f environment.yaml`, config.BinaryName)
 		},
 		OnlyCmds: genericcli.OnlyCmds(genericcli.UpdateCmd, genericcli.DescribeCmd, genericcli.ApplyCmd),
 	}

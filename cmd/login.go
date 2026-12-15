@@ -161,10 +161,10 @@ func (l *login) login() error {
 		token = tokenResp.Secret
 
 		if l.c.EnvironmentName == "" {
-			fmt.Fprintln(l.c.Out, `
+			_, _ = fmt.Fprintf(l.c.Out, `
 environment not configured, please set at least a name with:
-metalctlv2 admin environment update --name <name of this installation>
-`)
+%s admin environment update --name <name of this installation>
+`, config.BinaryName)
 		}
 	}
 

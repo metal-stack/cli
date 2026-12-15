@@ -15,22 +15,22 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var environmentGetCall = client.ClientCall{
-	WantRequest: &adminv2.EnvironmentServiceGetRequest{},
-	WantResponse: func() connect.AnyResponse {
-		return connect.NewResponse(&adminv2.EnvironmentServiceGetResponse{
-			Environment: testresources.Environment1(),
-		})
-	},
-}
-
 func Test_AdminEnvironmentCmd_Describe(t *testing.T) {
 	tests := []*e2e.Test[adminv2.EnvironmentServiceGetResponse, *apiv2.Environment]{
 		{
 			Name:    "describe",
 			CmdArgs: []string{"admin", "environment"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
-				ClientCalls: []client.ClientCall{environmentGetCall},
+				ClientCalls: []client.ClientCall{
+					{
+						WantRequest: &adminv2.EnvironmentServiceGetRequest{},
+						WantResponse: func() connect.AnyResponse {
+							return connect.NewResponse(&adminv2.EnvironmentServiceGetResponse{
+								Environment: testresources.Environment1(),
+							})
+						},
+					},
+				},
 			}),
 			WantProtoObject: testresources.Environment1(),
 			WantTable: new(`
@@ -55,7 +55,16 @@ func Test_AdminEnvironmentCmd_Describe(t *testing.T) {
 			Name:    "describe with alias",
 			CmdArgs: []string{"admin", "env"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
-				ClientCalls: []client.ClientCall{environmentGetCall},
+				ClientCalls: []client.ClientCall{
+					{
+						WantRequest: &adminv2.EnvironmentServiceGetRequest{},
+						WantResponse: func() connect.AnyResponse {
+							return connect.NewResponse(&adminv2.EnvironmentServiceGetResponse{
+								Environment: testresources.Environment1(),
+							})
+						},
+					},
+				},
 			}),
 			WantProtoObject: testresources.Environment1(),
 		},
@@ -79,15 +88,16 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 				"--name", testresources.Environment1().Name,
 				"--description", testresources.Environment1().Description,
 				"--contact-details", *testresources.Environment1().ContactDetails,
+				"--after-login-url", *testresources.Environment1().AfterLoginUrl,
 			},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{
-					environmentGetCall,
 					{
 						WantRequest: &adminv2.EnvironmentServiceUpdateRequest{
 							Name:           new(testresources.Environment1().Name),
 							Description:    new(testresources.Environment1().Description),
 							ContactDetails: testresources.Environment1().ContactDetails,
+							AfterLoginUrl:  testresources.Environment1().AfterLoginUrl,
 							UpdateMeta: &apiv2.UpdateMeta{
 								LockingStrategy: apiv2.OptimisticLockingStrategy_OPTIMISTIC_LOCKING_STRATEGY_SERVER,
 							},
@@ -111,7 +121,6 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 			CmdArgs: []string{"admin", "env", "update", "--name", "new-name"},
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
 				ClientCalls: []client.ClientCall{
-					environmentGetCall,
 					{
 						WantRequest: &adminv2.EnvironmentServiceUpdateRequest{
 							Name: new("new-name"),
@@ -135,12 +144,6 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 			`),
 		},
 		{
-			Name:       "update rejects positional args",
-			CmdArgs:    []string{"admin", "environment", "update", "some-id", "--name", "foo"},
-			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{}),
-			WantErr:    fmt.Errorf("no positional arguments allowed, the environment is a singleton"),
-		},
-		{
 			Name:    "update from file",
 			CmdArgs: append([]string{"admin", "environment", "update"}, e2e.AppendFromFileCommonArgs()...),
 			NewRootCmd: e2erootcmd.NewRootCmd(t, &e2erootcmd.TestConfig{
@@ -153,6 +156,7 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 							Name:           new(testresources.Environment1().Name),
 							Description:    new(testresources.Environment1().Description),
 							ContactDetails: testresources.Environment1().ContactDetails,
+							AfterLoginUrl:  testresources.Environment1().AfterLoginUrl,
 							UpdateMeta: &apiv2.UpdateMeta{
 								LockingStrategy: apiv2.OptimisticLockingStrategy_OPTIMISTIC_LOCKING_STRATEGY_SERVER,
 							},

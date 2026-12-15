@@ -33,5 +33,7 @@ metalctlv2 admin environment [flags]
 ### SEE ALSO
 
 * [metalctlv2 admin](metalctlv2_admin.md)	 - admin commands
+* [metalctlv2 admin environment apply](metalctlv2_admin_environment_apply.md)	 - applies one or more environment from a given file
+* [metalctlv2 admin environment describe](metalctlv2_admin_environment_describe.md)	 - describes the environment
 * [metalctlv2 admin environment update](metalctlv2_admin_environment_update.md)	 - updates the environment
 
