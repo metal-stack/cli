@@ -85,7 +85,6 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 					environmentGetCall,
 					{
 						WantRequest: &adminv2.EnvironmentServiceUpdateRequest{
-							Uuid:           testresources.Environment1().Uuid,
 							Name:           new(testresources.Environment1().Name),
 							Description:    new(testresources.Environment1().Description),
 							ContactDetails: testresources.Environment1().ContactDetails,
@@ -115,7 +114,6 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 					environmentGetCall,
 					{
 						WantRequest: &adminv2.EnvironmentServiceUpdateRequest{
-							Uuid: testresources.Environment1().Uuid,
 							Name: new("new-name"),
 							UpdateMeta: &apiv2.UpdateMeta{
 								LockingStrategy: apiv2.OptimisticLockingStrategy_OPTIMISTIC_LOCKING_STRATEGY_SERVER,
@@ -152,7 +150,6 @@ func Test_AdminEnvironmentCmd_Update(t *testing.T) {
 				ClientCalls: []client.ClientCall{
 					{
 						WantRequest: &adminv2.EnvironmentServiceUpdateRequest{
-							Uuid:           testresources.Environment1().Uuid,
 							Name:           new(testresources.Environment1().Name),
 							Description:    new(testresources.Environment1().Description),
 							ContactDetails: testresources.Environment1().ContactDetails,

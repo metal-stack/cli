@@ -13,6 +13,7 @@ import (
 	apiv2 "github.com/metal-stack/api/go/metalstack/api/v2"
 	"github.com/metal-stack/cli/cmd/config"
 	"github.com/metal-stack/metal-lib/pkg/genericcli"
+	"github.com/metal-stack/metal-lib/pkg/pointer"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -90,8 +91,14 @@ func (l *login) login() error {
 		redirectURL := defaultAfterLoginURL
 		if token != "" {
 			l.c.Context.Token = token
-			if u := l.afterLoginURL(r.Context()); u != "" {
-				redirectURL = u
+			if env, err := l.fetchEnvironment(r.Context()); err == nil {
+				u := pointer.SafeDeref(env.AfterLoginUrl)
+				if u != "" {
+					redirectURL = u
+				}
+				if env.Name != "" {
+					l.c.EnvironmentName = env.Name
+				}
 			}
 		}
 
@@ -152,6 +159,13 @@ func (l *login) login() error {
 		}
 
 		token = tokenResp.Secret
+
+		if l.c.EnvironmentName == "" {
+			fmt.Fprintln(l.c.Out, `
+environment not configured, please set at least a name with:
+metalctlv2 admin environment update --name <name of this installation>
+`)
+		}
 	}
 
 	ctx.Token = token
@@ -178,17 +192,16 @@ func (l *login) login() error {
 		return err
 	}
 
-	_, _ = fmt.Fprintf(l.c.Out, "%s login successful! Updated and activated context \"%s\"\n", color.GreenString("✔"), color.GreenString(ctx.Name))
+	_, _ = fmt.Fprintf(l.c.Out, "%s login successful! Updated and activated context \"%s\", environment \"%s\"\n", color.GreenString("✔"), color.GreenString(ctx.Name), color.GreenString(l.c.EnvironmentName))
 
 	return nil
 }
 
-// afterLoginURL queries the environment info with the freshly retrieved token
-// and returns the configured after-login url, or an empty string if not available.
-func (l *login) afterLoginURL(ctx context.Context) string {
+// fetchEnvironment queries the environment info with the freshly retrieved token.
+func (l *login) fetchEnvironment(ctx context.Context) (*apiv2.Environment, error) {
 	mc, err := newApiClient(l.c)
 	if err != nil {
-		return ""
+		return nil, err
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -196,8 +209,8 @@ func (l *login) afterLoginURL(ctx context.Context) string {
 
 	resp, err := mc.Apiv2().Environment().Info(ctx, &apiv2.EnvironmentServiceInfoRequest{})
 	if err != nil {
-		return ""
+		return nil, err
 	}
 
-	return resp.GetEnvironment().GetAfterLoginUrl()
+	return resp.GetEnvironment(), nil
 }

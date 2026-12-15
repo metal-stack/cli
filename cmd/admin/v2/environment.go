@@ -39,6 +39,7 @@ func newEnvironmentCmd(c *config.Config) *cobra.Command {
 			cmd.Flags().String("name", "", "the name of this metal-stack environment")
 			cmd.Flags().String("description", "", "a description of this metal-stack environment")
 			cmd.Flags().String("contact-details", "", "the contact details for this metal-stack environment")
+			cmd.Flags().String("after-login-url", "", "the url to redirect the browser after successful login")
 			cmd.Flags().Lookup("file").Usage = fmt.Sprintf(`filename of the update request in yaml format, or - for stdin.
 
 Example:
@@ -49,7 +50,7 @@ $ cat environment.yaml | %[1]s admin environment update -f -
 $ # or via file
 $ %[1]s admin environment update -f environment.yaml`, config.BinaryName)
 		},
-		OnlyCmds: genericcli.OnlyCmds(genericcli.UpdateCmd),
+		OnlyCmds: genericcli.OnlyCmds(genericcli.UpdateCmd, genericcli.DescribeCmd, genericcli.ApplyCmd),
 	}
 
 	cmd := genericcli.NewCmds(cmdsConfig)
@@ -87,7 +88,7 @@ func (e *environment) List() ([]*apiv2.Environment, error) {
 }
 
 func (e *environment) Create(any) (*apiv2.Environment, error) {
-	return nil, fmt.Errorf("environment does not support create")
+	return nil, genericcli.AlreadyExistsError()
 }
 
 func (e *environment) Delete(string) (*apiv2.Environment, error) {
@@ -96,9 +97,9 @@ func (e *environment) Delete(string) (*apiv2.Environment, error) {
 
 func (e *environment) Convert(r *apiv2.Environment) (string, any, *adminv2.EnvironmentServiceUpdateRequest, error) {
 	return r.Uuid, nil, &adminv2.EnvironmentServiceUpdateRequest{
-		Uuid:           r.Uuid,
 		Name:           pointer.PointerOrNil(r.Name),
 		Description:    pointer.PointerOrNil(r.Description),
+		AfterLoginUrl:  r.AfterLoginUrl,
 		ContactDetails: r.ContactDetails,
 		UpdateMeta:     &apiv2.UpdateMeta{LockingStrategy: apiv2.OptimisticLockingStrategy_OPTIMISTIC_LOCKING_STRATEGY_SERVER},
 	}, nil
@@ -116,22 +117,12 @@ func (e *environment) Update(rq *adminv2.EnvironmentServiceUpdateRequest) (*apiv
 	return resp.Environment, nil
 }
 
-func (e *environment) updateRequestFromCLI(args []string) (*adminv2.EnvironmentServiceUpdateRequest, error) {
-	if len(args) > 0 {
-		return nil, fmt.Errorf("no positional arguments allowed, the environment is a singleton")
-	}
-
-	// the uuid is generated once during installation, so we need to look it up first
-	current, err := e.Get("")
-	if err != nil {
-		return nil, err
-	}
-
+func (e *environment) updateRequestFromCLI(_ []string) (*adminv2.EnvironmentServiceUpdateRequest, error) {
 	return &adminv2.EnvironmentServiceUpdateRequest{
-		Uuid:           current.Uuid,
 		Name:           pointer.PointerOrNil(viper.GetString("name")),
 		Description:    pointer.PointerOrNil(viper.GetString("description")),
 		ContactDetails: pointer.PointerOrNil(viper.GetString("contact-details")),
+		AfterLoginUrl:  pointer.PointerOrNil(viper.GetString("after-login-url")),
 		UpdateMeta:     &apiv2.UpdateMeta{LockingStrategy: apiv2.OptimisticLockingStrategy_OPTIMISTIC_LOCKING_STRATEGY_SERVER},
 	}, nil
 }
