@@ -17,6 +17,7 @@ func AddCmds(cmd *cobra.Command, c *config.Config) {
 
 	adminCmd.AddCommand(newAuditCmd(c))
 	adminCmd.AddCommand(newComponentCmd(c))
+	adminCmd.AddCommand(newEnvironmentCmd(c))
 	adminCmd.AddCommand(newFilesystemCmd(c))
 	adminCmd.AddCommand(newHousekeepingCmd(c))
 	adminCmd.AddCommand(newImageCmd(c))

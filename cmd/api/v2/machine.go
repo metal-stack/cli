@@ -85,7 +85,6 @@ If ~/.ssh/[id_ed25519.pub | id_rsa.pub | id_dsa.pub] is present it will be picke
 		ValidArgsFunction: c.Completion.Machine,
 	}
 	consoleCmd.Flags().Bool("ipmi", false, "if set to true, the serial console will be opened using ipmitool (requires ipmitool to be present and the machine bmc being accessible from the local machine)")
-	consoleCmd.Flags().Int("metal-console-port", 5222, "the metal-console tcp port in the control-plane to connect via ssh to get machine console access")
 	consoleCmd.Flags().StringP("project", "p", "", "project of the machine")
 	consoleCmd.Flags().StringP("sshidentity", "i", "", "the ssh private key used when creating the machine")
 	genericcli.Must(consoleCmd.RegisterFlagCompletionFunc("project", c.Completion.Project))
@@ -206,7 +205,15 @@ func (c *machine) console(args []string) error {
 		return err
 	}
 
-	err = helpers.SSHClient(id, viper.GetString("sshidentity"), parsedurl.Host, viper.GetInt("metal-console-port"), c.c.Context.Token, new(c.c.GetProject()))
+	ctx, cancel := c.c.NewRequestContext()
+	defer cancel()
+
+	env, err := c.c.Client.Apiv2().Environment().Info(ctx, &apiv2.EnvironmentServiceInfoRequest{})
+	if err != nil {
+		return err
+	}
+
+	err = helpers.SSHClient(id, viper.GetString("sshidentity"), parsedurl.Host, int(pointer.SafeDeref(env.Environment.MetalConsolePort)), c.c.Context.Token, new(c.c.GetProject()))
 	if err != nil {
 		return fmt.Errorf("machine console error: %w", err)
 	}

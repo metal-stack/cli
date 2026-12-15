@@ -413,11 +413,11 @@ func MachineQuery(unscoped bool) (*apiv2.MachineQuery, error) {
 
 	var state *apiv2.MachineState
 	if viper.IsSet("state") {
-		s, err := enum.GetEnum[apiv2.MachineState](strings.ToLower(viper.GetString("state")))
-		if err != nil {
-			return nil, err
+		s, ok := apiv2.MachineState_value[viper.GetString("state")]
+		if ok {
+			stateEnum := apiv2.MachineState(s)
+			state = &stateEnum
 		}
-		state = s.Enum()
 	}
 
 	return &apiv2.MachineQuery{

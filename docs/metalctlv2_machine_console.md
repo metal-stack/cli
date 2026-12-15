@@ -9,11 +9,10 @@ metalctlv2 machine console [flags]
 ### Options
 
 ```
-  -h, --help[=true|false]        help for console
-      --ipmi[=true|false]        if set to true, the serial console will be opened using ipmitool (requires ipmitool to be present and the machine bmc being accessible from the local machine)
-      --metal-console-port int   the metal-console tcp port in the control-plane to connect via ssh to get machine console access (default 5222)
-  -p, --project string           project of the machine
-  -i, --sshidentity string       the ssh private key used when creating the machine
+  -h, --help[=true|false]    help for console
+      --ipmi[=true|false]    if set to true, the serial console will be opened using ipmitool (requires ipmitool to be present and the machine bmc being accessible from the local machine)
+  -p, --project string       project of the machine
+  -i, --sshidentity string   the ssh private key used when creating the machine
 ```
 
 ### Options inherited from parent commands

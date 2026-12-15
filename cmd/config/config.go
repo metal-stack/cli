@@ -35,6 +35,7 @@ type Config struct {
 	DescribePrinter printers.Printer
 	Completion      *completion.Completion
 	Context         Context
+	EnvironmentName string
 }
 
 func (c *Config) NewRequestContext() (context.Context, context.CancelFunc) {
