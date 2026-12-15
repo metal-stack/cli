@@ -47,5 +47,5 @@ metalctlv2 admin environment update <id> [flags]
 
 ### SEE ALSO
 
-* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - show and update the metal-stack environment
+* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - describes the environment
 

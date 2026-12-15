@@ -3,7 +3,7 @@
 describes the environment
 
 ```
-metalctlv2 admin environment describe <id> [flags]
+metalctlv2 admin environment describe [flags]
 ```
 
 ### Options
@@ -28,5 +28,5 @@ metalctlv2 admin environment describe <id> [flags]
 
 ### SEE ALSO
 
-* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - show and update the metal-stack environment
+* [metalctlv2 admin environment](metalctlv2_admin_environment.md)	 - describes the environment
 

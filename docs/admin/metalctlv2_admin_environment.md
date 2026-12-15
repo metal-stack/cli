@@ -1,6 +1,6 @@
 ## metalctlv2 admin environment
 
-show and update the metal-stack environment
+describes the environment
 
 ### Synopsis
 

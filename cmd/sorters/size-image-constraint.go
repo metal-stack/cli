@@ -17,5 +17,5 @@ func SizeImageConstraintSorter() *multisort.Sorter[*apiv2.SizeImageConstraint] {
 		"description": func(a, b *apiv2.SizeImageConstraint, descending bool) multisort.CompareResult {
 			return multisort.Compare(pointer.SafeDeref(a.Description), pointer.SafeDeref(b.Description), descending)
 		},
-	}, multisort.Keys{{ID: "size"}})
+	}, multisort.Keys{{ID: "size"}, {ID: "name"}})
 }
