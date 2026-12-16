@@ -74,7 +74,7 @@ func (t *TablePrinter) MachineTable(data []*apiv2.Machine, wide bool) ([]string,
 			tags = strings.Join(labels, ",")
 		}
 
-		if machine.Status.Condition != nil {
+		if machine.Status != nil && machine.Status.Condition != nil {
 			stateString, err := enum.GetStringValue(machine.Status.Condition.State)
 			if err != nil {
 				return nil, nil, err
@@ -86,7 +86,7 @@ func (t *TablePrinter) MachineTable(data []*apiv2.Machine, wide bool) ([]string,
 			}
 		}
 
-		if len(machine.RecentProvisioningEvents.Events) > 0 {
+		if machine.RecentProvisioningEvents != nil && len(machine.RecentProvisioningEvents.Events) > 0 {
 			since := time.Since(machine.RecentProvisioningEvents.LastEventTime.AsTime())
 			when = humanizeDuration(since)
 			lastEventString, err := enum.GetStringValue(machine.RecentProvisioningEvents.Events[0].Event)
